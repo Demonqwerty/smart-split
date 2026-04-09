@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - SplitEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">SE</div>
+        <span class="sidebar-logo-text">SplitEase</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-nav-item">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('groups') }}" class="sidebar-nav-item">
+          <span>My Groups</span>
+        </a>
+        <a href="{{ url_for('settings') }}" class="sidebar-nav-item active">
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('logout') }}" class="sidebar-nav-item">
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header">
+        <div class="header-search">
+          <input type="text" class="search-input" placeholder="Search...">
+        </div>
+        <div class="header-profile">
+          <div class="profile-avatar">{{ current_user.username[:2]|upper }}</div>
+          <span class="profile-name">{{ current_user.username }}</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="settings-container">
+          <div class="welcome-section">
+            <h1 class="welcome-title">Settings</h1>
+            <p class="welcome-subtitle">Manage your account preferences</p>
+          </div>
+
+          <!-- Profile Information -->
+          <div class="settings-section">
+            <h2 class="settings-section-title">Profile Information</h2>
+            <form>
+              <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-input" value="{{ current_user.username }}" disabled>
+              </div>
+              <button type="button" class="btn btn-primary" disabled>Save Changes</button>
+              <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">Profile editing coming soon.</p>
+            </form>
+          </div>
+
+          <!-- Preferences -->
+          <div class="settings-section">
+            <h2 class="settings-section-title">Preferences</h2>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Currency</div>
+                <div class="settings-description">Default currency for all groups</div>
+              </div>
+              <select class="form-select" style="width: 200px;">
+                <option value="inr" selected>INR (₹)</option>
+                <option value="usd">USD ($)</option>
+                <option value="eur">EUR (€)</option>
+                <option value="gbp">GBP (£)</option>
+              </select>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Dark Mode</div>
+                <div class="settings-description">Switch to dark theme</div>
+              </div>
+              <div class="toggle-switch" onclick="toggleSwitch(this); toggleTheme()">
+                <div class="toggle-switch-slider"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

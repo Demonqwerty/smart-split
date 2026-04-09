@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - SplitEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="auth-container">
+    <!-- Left Side - Branding -->
+    <div class="auth-left">
+      <div class="auth-brand">SplitEase</div>
+      <p class="auth-tagline">Join thousands of users who split expenses effortlessly every day.</p>
+      <div class="auth-illustration">🤝</div>
+    </div>
+
+    <!-- Right Side - Register Form -->
+    <div class="auth-right">
+      <div class="auth-form-container">
+        <h1 class="auth-form-title">Create Account</h1>
+        <p class="auth-form-subtitle">Sign up to start splitting expenses</p>
+
+        <form class="auth-form" action="{{ url_for('register') }}" method="POST">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-input" placeholder="Choose a username" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-input" placeholder="Create a password" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" class="form-input" placeholder="Confirm your password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+        </form>
+
+        <div class="auth-link">
+          Already have an account? <a href="{{ url_for('home') }}">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

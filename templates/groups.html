@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Groups - SplitEase</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">SE</div>
+                <span class="sidebar-logo-text">SplitEase</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-nav-item">
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('groups') }}" class="sidebar-nav-item active">
+                    <span>My Groups</span>
+                </a>
+                <a href="{{ url_for('settings') }}" class="sidebar-nav-item">
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="sidebar-nav-item">
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="header">
+                <div class="header-search">
+                    <input type="text" class="search-input" placeholder="Search groups...">
+                </div>
+                <div class="header-profile">
+                    <div class="profile-avatar">{{ current_user.username[:2]|upper }}</div>
+                    <span class="profile-name">{{ current_user.username }}</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="welcome-section">
+                    <h1 class="welcome-title">My Groups</h1>
+                    <p class="welcome-subtitle">Create a new group or join an existing one</p>
+                </div>
+
+                <!-- Create Group -->
+                <div class="settings-section" style="margin-bottom: var(--space-4);">
+                    <h2 class="settings-section-title">Create New Group</h2>
+                    <form action="{{ url_for('create_group') }}" method="POST"
+                        style="display: flex; gap: var(--space-2); align-items: flex-end;">
+                        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                            <label class="form-label">Group Name</label>
+                            <input type="text" name="group_name" class="form-input" placeholder="e.g., Goa Trip 2026"
+                                required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create Group</button>
+                    </form>
+                </div>
+
+                <!-- Join Group -->
+                <div class="settings-section" style="margin-bottom: var(--space-4);">
+                    <h2 class="settings-section-title">Join Existing Group</h2>
+                    <form action="{{ url_for('join_group') }}" method="POST"
+                        style="display: flex; gap: var(--space-2); align-items: flex-end;">
+                        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                            <label class="form-label">Group Passcode</label>
+                            <input type="text" name="passcode" class="form-input"
+                                placeholder="Enter 6-character passcode" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Join Group</button>
+                    </form>
+                </div>
+
+                <!-- Groups List -->
+                <section class="section">
+                    <h2>Your Groups</h2>
+                    <div class="groups-grid">
+                        {% if user_groups %}
+                        {% for item in user_groups %}
+                        <a href="{{ url_for('group_page', group_id=item.group.id) }}" class="group-card">
+                            <h3>{{ item.group.name }}</h3>
+                            <p>{{ item.member_count }} member{{ 's' if item.member_count != 1 else '' }}</p>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Passcode: {{
+                                item.group.passcode }}</p>
+                            <button class="btn btn-secondary btn-sm" style="margin-top: 12px;">View Group</button>
+                        </a>
+                        {% endfor %}
+                        {% else %}
+                        <p style="color: var(--text-secondary);">No groups yet. Create one above or join using a
+                            passcode!</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

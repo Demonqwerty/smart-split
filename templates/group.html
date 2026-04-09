@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ group.name }} - SplitEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">SE</div>
+                <span class="sidebar-logo-text">SplitEase</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-nav-item">
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('groups') }}" class="sidebar-nav-item active">
+                    <span>My Groups</span>
+                </a>
+                <a href="{{ url_for('settings') }}" class="sidebar-nav-item">
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="sidebar-nav-item">
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="header">
+                <div class="header-search">
+                    <input type="text" class="search-input" placeholder="Search expenses...">
+                </div>
+                <div class="header-profile">
+                    <div class="profile-avatar">{{ current_user.username[:2]|upper }}</div>
+                    <span class="profile-name">{{ current_user.username }}</span>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- Group Header -->
+                <div class="group-header">
+                    <div class="group-title-section">
+                        <h1 class="group-title">{{ group.name }}</h1>
+                        <div class="group-actions">
+                            <button class="btn btn-primary" onclick="openAddExpenseModal()">+ Add Expense</button>
+                            <a href="{{ url_for('simplify', group_id=group.id) }}" class="btn btn-secondary">Simplify
+                                Payments</a>
+                        </div>
+                    </div>
+
+                    <div class="group-members-row">
+                        {% for member in members %}
+                        <div class="avatar-medium">{{ member.username[:2]|upper }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: var(--space-3);">
+                        Passcode: <strong>{{ group.passcode }}</strong> (share with friends to let them join)
+                    </p>
+
+                    <div class="group-stats">
+                        <div class="group-stat">
+                            <div class="group-stat-label">Total Expenses</div>
+                            <div class="group-stat-value">₹{{ total_expenses }}</div>
+                        </div>
+                        <div class="group-stat">
+                            <div class="group-stat-label">You Owe</div>
+                            <div class="group-stat-value" style="color: var(--danger-dark);">₹{{ you_owe }}</div>
+                        </div>
+                        <div class="group-stat">
+                            <div class="group-stat-label">You Are Owed</div>
+                            <div class="group-stat-value" style="color: var(--success-dark);">₹{{ you_are_owed }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="group-layout">
+                    <div class="expense-list">
+                        {% if expenses %}
+                        {% for expense in expenses %}
+                        <div class="expense-card {% if expense.settled %}expense-card-settled{% endif %}">
+                            <div class="expense-header">
+                                <h3 class="expense-title">{{ expense.title }}</h3>
+                                {% if expense.settled %}
+                                <span class="badge-settled">✓ Settled</span>
+                                {% endif %}
+                            </div>
+                            <div class="expense-amount">₹{{ expense.amount }}</div>
+                            <div class="expense-paid-by">
+                                Paid by
+                                <strong>
+                                    {% if expense.paid_by_id == current_user_id %}
+                                    You
+                                    {% else %}
+                                    {{ expense.paid_by }}
+                                    {% endif %}
+                                </strong>
+                            </div>
+                            {% if expense.shares %}
+                            <div class="expense-splits">
+                                {% for share in expense.shares %}
+                                <div class="expense-split-item">
+                                    <span class="name">{{ share.username }}</span>
+                                    <span class="amount">₹{{ share.amount }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="expense-footer">
+                                <form method="POST" action="{{ url_for('settle_expense', expense_id=expense.id) }}">
+                                    {% if expense.settled %}
+                                    <button type="submit" class="btn btn-sm btn-unsettle">↩ Unsettle</button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-sm btn-settle">✓ Settle</button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="expense-card">
+                            <p style="text-align: center; color: var(--text-secondary); padding: var(--space-3);">
+                                No expenses yet. Add one above!
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="addExpenseModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Expense</h2>
+                <button class="modal-close" onclick="closeAddExpenseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addExpenseForm" method="POST" action="{{ url_for('add_expense', group_id=group.id) }}">
+
+                    <div class="form-group">
+                        <label class="form-label">Expense Title</label>
+                        <input type="text" name="title" class="form-input" placeholder="e.g., Dinner, Movie tickets"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Amount (₹)</label>
+                        <input type="number" name="amount" class="form-input" placeholder="0.00" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Paid By</label>
+                        <select name="paid_by" class="form-select" required>
+                            <option value="">Select member</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}">{{ member.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Split Type</label>
+                        <select name="split_type" class="form-select" required>
+                            <option value="equal">Equal Split</option>
+                            <option value="custom">Custom Split</option>
+                        </select>
+                    </div>
+
+                    <div id="customSplitsSection">
+                        <h3 style="margin: var(--space-2) 0;">Custom Split (fill only if custom)</h3>
+                        {% for member in members %}
+                        <div class="split-input-group">
+                            <span>{{ member.username }}</span>
+                            <input type="number" name="custom_{{ member.id }}" step="0.01" class="form-input"
+                                placeholder="₹ amount" style="width: 120px;">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="modal-footer" style="padding: var(--space-3) 0 0 0; border-top: none;">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddExpenseModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

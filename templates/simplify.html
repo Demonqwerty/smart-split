@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simplify Payments - SplitEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">SE</div>
+        <span class="sidebar-logo-text">SplitEase</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-nav-item">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('groups') }}" class="sidebar-nav-item">
+          <span>My Groups</span>
+        </a>
+        <a href="{{ url_for('settings') }}" class="sidebar-nav-item">
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('logout') }}" class="sidebar-nav-item">
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header">
+        <div class="header-search">
+          <input type="text" class="search-input" placeholder="Search...">
+        </div>
+        <div class="header-profile">
+          <div class="profile-avatar">{{ current_user.username[:2]|upper }}</div>
+          <span class="profile-name">{{ current_user.username }}</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="simplify-container">
+          <div class="welcome-section">
+            <h1 class="welcome-title">Simplified Settlements — {{ group.name }}</h1>
+            <p class="welcome-subtitle">Minimum transactions needed to settle all debts in this group</p>
+          </div>
+
+          {% if transactions %}
+          <div class="settlement-list">
+            {% for t in transactions %}
+            <div class="settlement-card">
+              <div class="settlement-participants">
+                <div class="settlement-person">
+                  <div class="avatar-medium">{{ t['from'][:2]|upper }}</div>
+                  <div>
+                    <div style="font-weight: 600; margin-bottom: 4px;">{{ t['from'] }}</div>
+                  </div>
+                </div>
+                <div class="settlement-arrow">→</div>
+                <div class="settlement-person">
+                  <div class="avatar-medium">{{ t['to'][:2]|upper }}</div>
+                  <div>
+                    <div style="font-weight: 600; margin-bottom: 4px;">{{ t['to'] }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="settlement-amount">₹{{ t['amount'] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
+            <div style="font-size: 48px; margin-bottom: var(--space-2);">🎉</div>
+            <div style="font-size: 20px; font-weight: 600;">All settled up!</div>
+            <p style="margin-top: var(--space-1);">No pending transactions in this group.</p>
+          </div>
+          {% endif %}
+
+          <div style="margin-top: var(--space-4);">
+            <a href="{{ url_for('group_page', group_id=group.id) }}" class="btn btn-secondary">← Back to Group</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
